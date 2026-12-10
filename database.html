@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Database - Keuangan</title>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .nav-link { padding: .5rem .9rem; border-radius: .6rem; color: #475569; font-weight: 500; white-space: nowrap; }
+    .nav-link:hover { background: #f1f5f9; }
+    .nav-active { background: #eef2ff; color: #4338ca; }
+    .spinner { width: 40px; height: 40px; border: 4px solid #c7d2fe; border-top-color: #4f46e5; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .num { font-variant-numeric: tabular-nums; }
+    .inp { width: 100%; border: 1px solid #cbd5e1; border-radius: .6rem; padding: .55rem .75rem; font-size: .875rem; background: #fff; }
+    .inp:focus { outline: none; box-shadow: 0 0 0 2px #6366f1; border-color: #6366f1; }
+    .inp.err { border-color: #e11d48; box-shadow: 0 0 0 2px #fecdd3; }
+    .tab-btn { padding: .55rem 1rem; border-radius: .6rem; font-size: .875rem; font-weight: 500; color: #475569; white-space: nowrap; }
+    .tab-btn.active { background: #4f46e5; color: #fff; }
+    /* ===== TEMA ELEGAN (bersama) ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important; color: #0f172a;
+      background: radial-gradient(1100px 560px at 8% -8%, #e0e7ff 0%, transparent 60%),
+                  radial-gradient(900px 480px at 100% 0%, #fae8ff 0%, transparent 55%), #f6f7fb !important;
+      background-attachment: fixed; -webkit-tap-highlight-color: transparent; }
+    header.sticky { background: rgba(255,255,255,.78) !important; -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid rgba(226,232,240,.75) !important; }
+    .nav-link { border-radius: .7rem !important; font-weight: 600 !important; }
+    .nav-link:hover { background: rgba(99,102,241,.09) !important; }
+    .nav-active { background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; color: #fff !important; box-shadow: 0 8px 18px -8px rgba(79,70,229,.7); }
+    main .bg-white.rounded-2xl { border-radius: 24px !important; border-color: rgba(226,232,240,.85) !important; box-shadow: 0 20px 44px -26px rgba(30,27,75,.35) !important; }
+    main h1 { letter-spacing: -.02em; font-weight: 800 !important; }
+    main h2 { font-weight: 700; letter-spacing: -.01em; }
+    main .bg-indigo-600 { background-image: linear-gradient(135deg, #4f46e5, #7c3aed) !important; box-shadow: 0 10px 22px -10px rgba(79,70,229,.8); }
+    main .bg-slate-800 { background-image: linear-gradient(135deg, #1e293b, #334155); }
+    main button { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease; }
+    main button:active { transform: scale(.97); }
+    .inp, main select, main input[type=date] { border-radius: .85rem !important; border-color: #e2e8f0 !important; background-color: #f8fafc !important; }
+    .inp:focus { background-color: #fff !important; }
+    .rpt-table th { background: #eef2ff !important; color: #4338ca !important; }
+    main thead { background: #f8fafc; }
+    main tbody tr { transition: background-color .15s; }
+    .acc-btn { border-radius: 20px !important; }
+    .acc-btn.sel { background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important; }
+
+    /* ===== NAVIGASI BAWAH (HP) ===== */
+    .bottom-nav { display: none; }
+    @media (max-width: 767px) {
+      header nav { display: none !important; }
+      .bottom-nav { display: flex; position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40; gap: 2px;
+        background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+        border: 1px solid rgba(226,232,240,.95); border-radius: 24px; padding: 6px; box-shadow: 0 20px 44px -14px rgba(30,27,75,.4); }
+      .bn-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px; border-radius: 18px; font-size: 10.5px; font-weight: 700; color: #64748b; text-decoration: none; }
+      .bn-item svg { width: 22px; height: 22px; }
+      .bn-item.on { color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 18px -8px rgba(79,70,229,.8); }
+      body { padding-bottom: 100px; }
+      #toasts { left: 12px !important; right: 12px !important; max-width: none !important; }
+      main { padding-left: 14px !important; padding-right: 14px !important; }
+      main .bg-white.rounded-2xl { border-radius: 22px !important; }
+      .inp, main select, main input[type=date], main textarea { font-size: 16px !important; } /* cegah zoom iOS */
+    }
+    @media print { .bottom-nav { display: none !important; } body { padding-bottom: 0 !important; background: #fff !important; } }
+
+    /* ===== KIT HALAMAN ===== */
+    .page-hero { position: relative; overflow: hidden; border-radius: 28px; padding: 22px 20px; color: #fff; display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, var(--h1, #312e81), var(--h2, #7c3aed)); box-shadow: 0 24px 50px -24px var(--h1, #4f46e5); }
+    .page-hero::before { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; right: -70px; top: -100px; background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%); pointer-events: none; }
+    .page-hero::after { content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%; left: -60px; bottom: -110px; background: radial-gradient(circle, rgba(236,72,153,.32), transparent 70%); pointer-events: none; }
+    .page-hero > * { position: relative; z-index: 1; }
+    .ph-icon { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); flex: none; }
+    .ph-title { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+    .ph-sub { font-size: .8rem; opacity: .88; margin-top: 3px; font-weight: 500; }
+
+    .card { background: #fff; border-radius: 26px; border: 1px solid rgba(226,232,240,.9); box-shadow: 0 22px 46px -30px rgba(30,27,75,.45); }
+    .card-pad { padding: 20px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #eef2f7; }
+    .card-title { font-weight: 800; font-size: 1rem; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+    .step-badge { width: 30px; height: 30px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .85rem; flex: none;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 8px 16px -8px #4f46e5; }
+
+    main label > span.text-xs, main div > span.text-xs.font-medium { text-transform: uppercase; letter-spacing: .05em; font-weight: 700 !important; color: #64748b !important; font-size: .68rem !important; }
+    .inp { padding: .72rem .9rem; border: 1.5px solid #e2e8f0 !important; font-weight: 500; color: #0f172a; }
+    .inp:focus { border-color: #6366f1 !important; box-shadow: 0 0 0 4px rgba(99,102,241,.16) !important; background-color: #fff !important; }
+    .inp.err { border-color: #e11d48 !important; box-shadow: 0 0 0 4px rgba(225,29,72,.12) !important; }
+    .inp::placeholder { color: #94a3b8; font-weight: 500; }
+    main select.inp { -webkit-appearance: none; appearance: none; padding-right: 2.4rem; background-repeat: no-repeat; background-position: right .85rem center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+    main select.inp option { color: #0f172a; }
+    main button.rounded-lg { border-radius: 14px !important; padding-top: .72rem !important; padding-bottom: .72rem !important; font-weight: 700 !important; }
+    main button.rounded-lg.bg-white { background-color: #fff !important; border: 1.5px solid #e2e8f0 !important; color: #334155; }
+    main button.rounded-lg.bg-white:hover { background-color: #f8fafc !important; }
+
+    .iconbtn { width: 36px; height: 36px; border-radius: 12px; display: inline-grid; place-items: center; border: 1.5px solid #e2e8f0; background: #fff; color: #475569; flex: none; }
+    .iconbtn svg { width: 16px; height: 16px; }
+    .iconbtn:hover { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .iconbtn.danger { color: #e11d48; border-color: #fecdd3; }
+    .iconbtn.danger:hover { background: #fff1f2; border-color: #fda4af; }
+    .empty { text-align: center; padding: 34px 16px; color: #94a3b8; font-size: .85rem; }
+
+    .row-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid #eef2f7; transition: background .15s; }
+    .row-card:first-child { border-top: none; }
+    .row-card:hover { background: #fafaff; }
+    .avatar { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; color: #fff; font-weight: 800; flex: none;
+      background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 10px 18px -10px var(--c1); }
+    .rc-main { flex: 1; min-width: 0; }
+    .rc-title { font-weight: 700; font-size: .92rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rc-sub { font-size: .75rem; color: #64748b; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rc-right { text-align: right; flex: none; }
+    .rc-amt { font-weight: 800; font-size: .92rem; }
+    .rc-actions { display: flex; gap: 6px; flex: none; }
+    .badge { font-size: .64rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: .03em; text-transform: uppercase; }
+    .b-on { background: #d1fae5; color: #047857; }
+    .b-off { background: #e2e8f0; color: #475569; }
+    @media (max-width: 639px) {
+      .page-hero { padding: 18px 16px; border-radius: 24px; }
+      .ph-title { font-size: 1.2rem; }
+      .ph-icon { width: 46px; height: 46px; border-radius: 16px; }
+      .card, .card-pad { border-radius: 22px; }
+      .card-pad { padding: 16px; }
+      .card-head { padding: 14px 16px; }
+      .row-card.wrap { flex-wrap: wrap; }
+      .row-card.wrap .rc-actions { width: 100%; justify-content: flex-end; }
+    }
+
+    /* ===== DATABASE ===== */
+    .tab-wrap { display: flex; gap: 6px; padding: 6px; border-radius: 20px; background: rgba(255,255,255,.85); border: 1px solid #e2e8f0; overflow-x: auto; scrollbar-width: none; box-shadow: 0 16px 34px -26px rgba(30,27,75,.5); }
+    .tab-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 1 0 auto; padding: .7rem 1.1rem !important; border-radius: 15px !important; font-weight: 700 !important; color: #64748b !important; background: transparent; }
+    .tab-btn.active { color: #fff !important; background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; box-shadow: 0 10px 20px -10px #4f46e5; }
+    .jav-in { --c1: #10b981; --c2: #059669; } .jav-out { --c1: #fb7185; --c2: #e11d48; }
+
+  </style>
+</head>
+<body>
+
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white grid place-items-center font-bold">Rp</div>
+        <div>
+          <div class="font-extrabold leading-tight tracking-tight">Keuangan Saya</div>
+          <div class="text-xs text-slate-500">Multi-Rekening</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 min-w-0"><nav class="flex gap-1 overflow-x-auto text-sm">
+        <a class="nav-link" href="index.html" target="_top">Dashboard</a>
+        <a class="nav-link" href="input.html" target="_top">Input Transaksi</a>
+        <a class="nav-link nav-active" href="database.html" target="_top">Database</a>
+        <a class="nav-link" href="laporan.html" target="_top">Laporan</a>
+      </nav><button type="button" id="btnLock" class="no-print" title="Kunci (keluar dari perangkat ini)" aria-label="Kunci" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;border:1.5px solid #e2e8f0;background:#fff;color:#475569;flex:none;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
+    </div>
+  </header>
+
+  <nav class="bottom-nav no-print" aria-label="Navigasi utama"><a class="bn-item" href="index.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Dashboard</span></a><a class="bn-item" href="input.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Input</span></a><a class="bn-item on" href="database.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Database</span></a><a class="bn-item" href="laporan.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span>Laporan</span></a></nav>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-5">
+    <div class="page-hero" style="--h1:#0369a1;--h2:#6d28d9">
+      <span class="ph-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+      <div class="min-w-0"><h1 class="ph-title">Database Master</h1><div class="ph-sub">Kelola rekening serta jenis pemasukan dan pengeluaran.</div></div>
+    </div>
+
+    <div class="tab-wrap">
+      <button class="tab-btn active" data-tab="rek" type="button">Rekening</button>
+      <button class="tab-btn" data-tab="out" type="button">Jenis Pengeluaran</button>
+      <button class="tab-btn" data-tab="in" type="button">Jenis Pemasukan</button>
+    </div>
+
+    <!-- ========== PANEL REKENING ========== -->
+    <section id="panel-rek" class="space-y-5">
+      <div class="card card-pad">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="rekFormTitle" class="card-title">Tambah Rekening</h2>
+          <button id="rekCancel" type="button" class="hidden text-sm text-slate-500 hover:text-slate-800">Batal ubah</button>
+        </div>
+        <form id="rekForm" novalidate class="grid sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Nama Rekening *</span>
+            <input id="rekNama" class="inp mt-1" maxlength="50" placeholder="contoh: BCA, Kas Tunai, E-Wallet">
+            <span id="rekNamaErr" class="text-xs text-rose-600"></span>
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Saldo Awal (Rp)</span>
+            <input id="rekSaldo" type="number" step="any" value="0" class="inp mt-1">
+            <span id="rekSaldoErr" class="text-xs text-rose-600"></span>
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="text-xs font-medium text-slate-600">Keterangan</span>
+            <input id="rekKet" class="inp mt-1" maxlength="150" placeholder="opsional">
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600">Status</span>
+            <select id="rekAktif" class="inp mt-1"><option value="1">Aktif</option><option value="0">Nonaktif</option></select>
+          </label>
+          <div class="flex items-end">
+            <button id="rekSubmit" type="submit" class="w-full sm:w-auto rounded-lg bg-indigo-600 text-white px-5 py-2.5 text-sm font-medium hover:bg-indigo-700">Simpan Rekening</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="card-head"><h2 class="card-title">Daftar Rekening</h2></div>
+        <div id="rekBody"></div>
+      </div>
+    </section>
+
+    <!-- ========== PANEL JENIS (dibuat lewat JS) ========== -->
+    <section id="panel-out" class="space-y-5 hidden"></section>
+    <section id="panel-in" class="space-y-5 hidden"></section>
+  </main>
+
+  <div id="loading" style="display:none" class="fixed inset-0 z-50 bg-white/60 backdrop-blur-sm place-items-center">
+    <div class="flex flex-col items-center gap-3">
+      <div class="spinner"></div>
+      <div id="loadingText" class="text-sm text-slate-600">Memuat...</div>
+    </div>
+  </div>
+  <div id="toasts" class="fixed top-4 right-4 z-[60] space-y-2 max-w-sm"></div>
+
+<script>
+/* ===================== UTILITAS BERSAMA ===================== */
+const App = (function () {
+  let pending = 0;
+  const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const MON_S = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const fmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rupiah(n) { n = Number(n) || 0; return (n < 0 ? '-' : '') + fmt.format(Math.abs(n)); }
+  function fmtDate(s) {
+    if (!s) return '';
+    const p = String(s).split('-');
+    return p.length < 3 ? s : (+p[2]) + ' ' + MON_S[+p[1] - 1] + ' ' + p[0];
+  }
+  function today() {
+    const d = new Date(), z = function (n) { return n < 10 ? '0' + n : n; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+  }
+  function loading(on, text) {
+    pending = Math.max(0, pending + (on ? 1 : -1));
+    const el = document.getElementById('loading');
+    if (on) { if (text) document.getElementById('loadingText').textContent = text; el.style.display = 'grid'; }
+    else if (pending === 0) el.style.display = 'none';
+  }
+  function toast(msg, type) {
+    const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-slate-800', warn: 'bg-amber-500' };
+    const el = document.createElement('div');
+    el.className = 'text-white text-sm px-4 py-3 rounded-xl shadow-lg ' + (colors[type] || colors.info);
+    el.textContent = msg;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(function () { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 300); }, type === 'error' ? 6000 : 3500);
+  }
+  function run(fn, args, onOk, onFail, text) {
+    loading(true, text || 'Memproses...');
+    const r = google.script.run
+      .withSuccessHandler(function (res) {
+        loading(false);
+        try { if (onOk) onOk(res); } catch (e) { console.error(e); toast('Kesalahan tampilan: ' + e.message, 'error'); }
+      })
+      .withFailureHandler(function (err) {
+        loading(false);
+        toast((err && err.message ? err.message : String(err)).replace(/^Error:\s*/, ''), 'error');
+        if (onFail) onFail(err);
+      });
+    r[fn].apply(r, args || []);
+  }
+  function confirmBox(title, msg, okText, cb) {
+    const wrap = document.createElement('div');
+    wrap.className = 'fixed inset-0 z-[70] bg-slate-900/50 grid place-items-center p-4';
+    wrap.innerHTML = '<div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5"><h3 class="font-semibold text-lg">' + esc(title) +
+      '</h3><p class="text-sm text-slate-600 mt-2">' + esc(msg) + '</p><div class="flex justify-end gap-2 mt-5">' +
+      '<button data-x="no" class="px-4 py-2 rounded-lg border border-slate-300 text-sm">Batal</button>' +
+      '<button data-x="ok" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium">' + esc(okText || 'Ya') + '</button></div></div>';
+    wrap.addEventListener('click', function (e) {
+      const x = e.target.getAttribute('data-x');
+      if (x === 'ok') { wrap.remove(); cb(); } else if (x === 'no' || e.target === wrap) wrap.remove();
+    });
+    document.body.appendChild(wrap);
+  }
+  return { MONTHS: MONTHS, esc: esc, rupiah: rupiah, fmtDate: fmtDate, today: today, loading: loading, toast: toast, run: run, confirm: confirmBox };
+})();
+
+/* ===================== LOGIKA DATABASE ===================== */
+const $ = function (id) { return document.getElementById(id); };
+const PALETTE = [
+  ['#4f46e5', '#7c3aed'], ['#059669', '#0d9488'], ['#e11d48', '#f97316'], ['#0284c7', '#4f46e5'],
+  ['#d97706', '#ea580c'], ['#c026d3', '#7c3aed'], ['#0891b2', '#059669'], ['#be123c', '#9333ea']
+];
+const SV = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+const IC = {
+  edit: SV('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+  del: SV('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>'),
+  power: SV('<path d="M12 3v9"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/>'),
+  inc: SV('<path d="M17 7 7 17M16 17H7V8"/>'), out: SV('<path d="M7 17 17 7M8 7h9v9"/>')
+};
+const ib = function (a, i, ic, title, cls) {
+  return '<button type="button" class="iconbtn' + (cls ? ' ' + cls : '') + '" data-a="' + a + '" data-i="' + i + '" aria-label="' + title + '" title="' + title + '">' + ic + '</button>';
+};
+let MASTER = { rekening: [], jenis: [] };
+let editRek = null;          // nama rekening yang sedang diubah
+const panels = {};           // panel jenis (out / in)
+
+function loadMaster(done) {
+  App.run('getMasterData', [], function (res) {
+    MASTER = res;
+    renderRek();
+    Object.keys(panels).forEach(function (k) { panels[k].render(); });
+    if (done) done();
+  }, null, 'Memuat data master...');
+}
+
+/* ---------- TAB ---------- */
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+  ['rek', 'out', 'in'].forEach(function (t) { $('panel-' + t).classList.toggle('hidden', t !== tab); });
+}
+
+/* ---------- REKENING ---------- */
+function renderRek() {
+  const rows = MASTER.rekening;
+  if (!rows.length) { $('rekBody').innerHTML = '<div class="empty">Belum ada rekening.</div>'; return; }
+  let ai = 0;
+  $('rekBody').innerHTML = rows.map(function (r, i) {
+    const c = r.aktif ? PALETTE[ai++ % PALETTE.length] : ['#94a3b8', '#64748b'];
+    return '<div class="row-card wrap" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
+      '<span class="avatar">' + App.esc(r.nama.charAt(0).toUpperCase()) + '</span>' +
+      '<div class="rc-main"><div class="rc-title">' + App.esc(r.nama) + ' <span class="badge ' + (r.aktif ? 'b-on' : 'b-off') + '">' + (r.aktif ? 'Aktif' : 'Nonaktif') + '</span></div>' +
+        '<div class="rc-sub">' + (r.keterangan ? App.esc(r.keterangan) : '-') + '</div></div>' +
+      '<div class="rc-right"><div class="rc-sub" style="margin:0">Saldo awal</div><div class="rc-amt num">' + App.rupiah(r.saldoAwal) + '</div></div>' +
+      '<div class="rc-actions">' + ib('edit', i, IC.edit, 'Ubah') + ib('toggle', i, IC.power, r.aktif ? 'Nonaktifkan' : 'Aktifkan') + ib('del', i, IC.del, 'Hapus', 'danger') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function resetRekForm() {
+  editRek = null;
+  $('rekNama').value = ''; $('rekSaldo').value = '0'; $('rekKet').value = ''; $('rekAktif').value = '1';
+  $('rekFormTitle').textContent = 'Tambah Rekening';
+  $('rekSubmit').textContent = 'Simpan Rekening';
+  $('rekCancel').classList.add('hidden');
+  clearRekErr();
+}
+function clearRekErr() {
+  ['rekNama', 'rekSaldo'].forEach(function (id) { $(id).classList.remove('err'); $(id + 'Err').textContent = ''; });
+}
+
+function submitRek(e) {
+  e.preventDefault();
+  clearRekErr();
+  const nama = $('rekNama').value.replace(/\s+/g, ' ').trim();
+  const saldoRaw = $('rekSaldo').value.trim();
+  let ok = true;
+  if (!nama) { $('rekNama').classList.add('err'); $('rekNamaErr').textContent = 'Nama rekening wajib diisi.'; ok = false; }
+  else if (nama.toUpperCase() === 'ALL') { $('rekNama').classList.add('err'); $('rekNamaErr').textContent = 'Nama "ALL" dicadangkan sistem.'; ok = false; }
+  else if (MASTER.rekening.some(function (r) { return r.nama.toLowerCase() === nama.toLowerCase() && r.nama !== editRek; })) {
+    $('rekNama').classList.add('err'); $('rekNamaErr').textContent = 'Rekening "' + nama + '" sudah terdaftar.'; ok = false;
+  }
+  if (saldoRaw !== '' && !isFinite(Number(saldoRaw))) { $('rekSaldo').classList.add('err'); $('rekSaldoErr').textContent = 'Saldo awal harus berupa angka.'; ok = false; }
+  if (!ok) { App.toast('Periksa kembali isian formulir.', 'warn'); return; }
+
+  App.run('saveRekening', [{
+    nama: nama, saldoAwal: saldoRaw === '' ? 0 : Number(saldoRaw), keterangan: $('rekKet').value,
+    aktif: $('rekAktif').value === '1', namaLama: editRek || ''
+  }], function (res) {
+    App.toast(res.message, 'success');
+    resetRekForm();
+    loadMaster();
+  }, null, 'Menyimpan rekening...');
+}
+
+function rekAction(e) {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const r = MASTER.rekening[+btn.getAttribute('data-i')];
+  const a = btn.getAttribute('data-a');
+  if (a === 'edit') {
+    editRek = r.nama;
+    $('rekNama').value = r.nama; $('rekSaldo').value = r.saldoAwal; $('rekKet').value = r.keterangan; $('rekAktif').value = r.aktif ? '1' : '0';
+    $('rekFormTitle').textContent = 'Ubah Rekening: ' + r.nama;
+    $('rekSubmit').textContent = 'Perbarui Rekening';
+    $('rekCancel').classList.remove('hidden');
+    clearRekErr();
+    $('rekNama').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (a === 'toggle') {
+    App.run('setRekeningStatus', [r.nama, !r.aktif], function (res) { App.toast(res.message, 'success'); loadMaster(); });
+  } else if (a === 'del') {
+    App.confirm('Hapus rekening?', 'Rekening "' + r.nama + '" akan dihapus. Jika sudah memiliki transaksi, rekening hanya akan dinonaktifkan.', 'Hapus', function () {
+      App.run('deleteRekening', [r.nama], function (res) {
+        App.toast(res.message, res.status === 'nonaktif' ? 'warn' : 'success');
+        if (editRek === r.nama) resetRekForm();
+        loadMaster();
+      });
+    });
+  }
+}
+
+/* ---------- PANEL JENIS (dipakai untuk Pengeluaran & Pemasukan) ---------- */
+function buildJenisPanel(key, tipe, containerId) {
+  const wrap = $(containerId);
+  const label = tipe;
+  let editing = null;
+
+  wrap.innerHTML =
+    '<div class="card card-pad">' +
+      '<div class="flex items-center justify-between mb-4">' +
+        '<h2 class="card-title" data-r="title">Tambah Jenis ' + label + '</h2>' +
+        '<button type="button" data-r="cancel" class="hidden text-sm text-slate-500 hover:text-slate-800">Batal ubah</button>' +
+      '</div>' +
+      '<form data-r="form" novalidate class="grid sm:grid-cols-2 gap-4">' +
+        '<label class="block"><span class="text-xs font-medium text-slate-600">Nama Jenis ' + label + ' *</span>' +
+          '<input data-r="nama" class="inp mt-1" maxlength="60" placeholder="contoh: ' + (tipe === 'Pengeluaran' ? 'Makan & Minum' : 'Gaji') + '">' +
+          '<span data-r="err" class="text-xs text-rose-600"></span></label>' +
+        '<label class="block"><span class="text-xs font-medium text-slate-600">Keterangan</span>' +
+          '<input data-r="ket" class="inp mt-1" maxlength="150" placeholder="opsional"></label>' +
+        '<div class="sm:col-span-2"><button type="submit" data-r="submit" class="rounded-lg bg-indigo-600 text-white px-5 py-2.5 text-sm font-medium hover:bg-indigo-700">Simpan Jenis</button></div>' +
+      '</form>' +
+    '</div>' +
+    '<div class="card overflow-hidden">' +
+      '<div class="card-head"><h2 class="card-title">Daftar Jenis ' + label + '</h2></div>' +
+      '<div data-r="body"></div>' +
+    '</div>';
+
+  const q = function (n) { return wrap.querySelector('[data-r="' + n + '"]'); };
+
+  function list() { return MASTER.jenis.filter(function (j) { return j.tipe === tipe; }); }
+
+  function render() {
+    const rows = list();
+    const cls = tipe === 'Pemasukan' ? 'jav-in' : 'jav-out';
+    const ic = tipe === 'Pemasukan' ? IC.inc : IC.out;
+    q('body').innerHTML = rows.length ? rows.map(function (j, i) {
+      return '<div class="row-card">' +
+        '<span class="avatar ' + cls + '" style="width:40px;height:40px;border-radius:14px"><span style="width:18px;height:18px;display:block">' + ic + '</span></span>' +
+        '<div class="rc-main"><div class="rc-title">' + App.esc(j.nama) + '</div>' +
+          '<div class="rc-sub">' + (j.keterangan ? App.esc(j.keterangan) : '-') + '</div></div>' +
+        '<div class="rc-actions">' + ib('edit', i, IC.edit, 'Ubah') + ib('del', i, IC.del, 'Hapus', 'danger') + '</div>' +
+      '</div>';
+    }).join('') : '<div class="empty">Belum ada jenis ' + label.toLowerCase() + '.</div>';
+  }
+
+  function reset() {
+    editing = null;
+    q('nama').value = ''; q('ket').value = '';
+    q('nama').classList.remove('err'); q('err').textContent = '';
+    q('title').textContent = 'Tambah Jenis ' + label;
+    q('submit').textContent = 'Simpan Jenis';
+    q('cancel').classList.add('hidden');
+  }
+
+  q('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    q('nama').classList.remove('err'); q('err').textContent = '';
+    const nama = q('nama').value.replace(/\s+/g, ' ').trim();
+    let msg = '';
+    if (!nama) msg = 'Nama jenis wajib diisi.';
+    else if (nama === 'Transfer Keluar' || nama === 'Transfer Masuk') msg = 'Nama tersebut dicadangkan untuk transfer antar-rekening.';
+    else if (list().some(function (j) { return j.nama.toLowerCase() === nama.toLowerCase() && j.nama !== editing; })) msg = 'Jenis "' + nama + '" sudah ada pada kategori ' + label + '.';
+    if (msg) { q('nama').classList.add('err'); q('err').textContent = msg; App.toast(msg, 'warn'); return; }
+
+    App.run('saveJenis', [{ nama: nama, tipe: tipe, keterangan: q('ket').value, namaLama: editing || '' }], function (res) {
+      App.toast(res.message, 'success');
+      reset();
+      loadMaster();
+    }, null, 'Menyimpan jenis...');
+  });
+
+  q('cancel').addEventListener('click', reset);
+
+  q('body').addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-a]');
+    if (!btn) return;
+    const j = list()[+btn.getAttribute('data-i')];
+    if (btn.getAttribute('data-a') === 'edit') {
+      editing = j.nama;
+      q('nama').value = j.nama; q('ket').value = j.keterangan;
+      q('title').textContent = 'Ubah Jenis ' + label + ': ' + j.nama;
+      q('submit').textContent = 'Perbarui Jenis';
+      q('cancel').classList.remove('hidden');
+      q('nama').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      App.confirm('Hapus jenis?', 'Jenis "' + j.nama + '" akan dihapus. Jenis yang sudah dipakai transaksi tidak dapat dihapus.', 'Hapus', function () {
+        App.run('deleteJenis', [j.nama, tipe], function (res) {
+          App.toast(res.message, 'success');
+          if (editing === j.nama) reset();
+          loadMaster();
+        });
+      });
+    }
+  });
+
+  panels[key] = { render: render };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  buildJenisPanel('out', 'Pengeluaran', 'panel-out');
+  buildJenisPanel('in', 'Pemasukan', 'panel-in');
+  document.querySelectorAll('.tab-btn').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+  $('rekForm').addEventListener('submit', submitRek);
+  $('rekCancel').addEventListener('click', resetRekForm);
+  $('rekBody').addEventListener('click', rekAction);
+  loadMaster();
+});
+</script>
+</body>
+</html>
