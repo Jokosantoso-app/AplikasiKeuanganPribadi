@@ -141,4 +141,11 @@
     storeDel(); memoryPin = '';
     location.reload();
   });
+
+  /* Daftarkan service worker agar bisa dipasang sebagai aplikasi (PWA) */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* abaikan: tetap berfungsi sebagai situs biasa */ });
+    });
+  }
 })();
