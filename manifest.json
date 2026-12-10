@@ -1,6 +1,6 @@
 {
   "name": "Keuangan Saya",
-  "short_name": "Keuangan",
+  "short_name": "Catatan Keuangan",
   "description": "Pencatatan keuangan multi-rekening",
   "lang": "id",
   "start_url": "./index.html",
